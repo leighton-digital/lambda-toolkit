@@ -71,12 +71,12 @@ Releases are created **automatically** on pushes to `main` that include qualifyi
 
 ### 1) Workflow file
 
-The release is automatically performed through the [GitHub Release Workflow](.github/workflows/release.yml)
+The release is automatically performed through the [GitHub Release Workflow](https://github.com/leighton-digital/lambda-toolkit/blob/main/.github/workflows/release-publication.yaml)
 
 
 ### 2) semantic-release config
 
-The [releaserc.json](.releaserc.json) provides the release configuration.
+The [releaserc.json](https://github.com/leighton-digital/lambda-toolkit/blob/main/.releaserc.json) provides the release configuration.
 
 ### 3) Dependencies
 

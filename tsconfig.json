@@ -3,18 +3,18 @@
     "target": "es2020",
     "module": "commonjs",
     "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
     "declaration": true,
     "declarationMap": true,
     "outDir": "./dist",
     "strict": true,
-    "esModuleInterop": true,
+    "types": ["jest", "node"],
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "composite": true,
     "rootDir": "./src",
-    "baseUrl": ".",
     "paths": {
-      "llm-test-tools": ["src"]
+      "llm-test-tools": ["./src"]
     },
     "sourceMap": true,
     "removeComments": true
