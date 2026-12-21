@@ -35,30 +35,25 @@ import {
   metrics,
   getISOString,
   validateSchema,
-
   // Lambda utilities
   withHttpHandler,
-
   // DNS utilities
   generateApiSubDomain,
   generateWebSubDomain,
   generateAuthDomain,
   generateCognitoDomain,
   sanitiseDnsString,
-
   // DynamoDB utilities
   stripInternalKeys,
-
   // Config manager
   envVar,
-
   // Error classes
   ValidationError,
   ResourceNotFoundError,
   UnauthorisedError,
   ForbiddenError,
   ConflictError,
-  TooManyRequestsError
+  TooManyRequestsError,
 } from '@leighton-digital/lambda-toolkit';
 ```
 
@@ -78,7 +73,7 @@ import {
   validateSchema,
   ValidationError,
   ResourceNotFoundError,
-  logger
+  logger,
 } from '@leighton-digital/lambda-toolkit';
 import { z } from 'zod';
 
@@ -129,7 +124,9 @@ export const handler = withHttpHandler(async ({ event }) => {
 
 async function getUserById(id: string) {
   // Mock implementation
-  return id === 'user123' ? { id, name: 'Alice', email: 'alice@example.com' } : null;
+  return id === 'user123'
+    ? { id, name: 'Alice', email: 'alice@example.com' }
+    : null;
 }
 ```
 
@@ -138,7 +135,11 @@ async function getUserById(id: string) {
 Use the config manager for type-safe environment variable handling:
 
 ```ts
-import { envVar, withHttpHandler, logger } from '@leighton-digital/lambda-toolkit';
+import {
+  envVar,
+  withHttpHandler,
+  logger,
+} from '@leighton-digital/lambda-toolkit';
 
 // Validate configuration at module load time
 const config = {
@@ -174,7 +175,7 @@ import {
   generateApiSubDomain,
   generateWebSubDomain,
   generateAuthDomain,
-  generateCognitoDomain
+  generateCognitoDomain,
 } from '@leighton-digital/lambda-toolkit';
 
 const stage = 'develop';
@@ -196,7 +197,7 @@ const authDomain = generateAuthDomain({ stageName: stage, domainName });
 const cognitoDomain = generateCognitoDomain({
   stageName: stage,
   domainName,
-  serviceName: 'myapp'
+  serviceName: 'myapp',
 });
 // Returns: 'https://myapp-develop.auth.us-east-1.amazoncognito.com'
 ```
@@ -206,7 +207,10 @@ const cognitoDomain = generateCognitoDomain({
 Clean internal keys from DynamoDB items before returning them:
 
 ```ts
-import { stripInternalKeys, withHttpHandler } from '@leighton-digital/lambda-toolkit';
+import {
+  stripInternalKeys,
+  withHttpHandler,
+} from '@leighton-digital/lambda-toolkit';
 
 export const handler = withHttpHandler(async ({ event }) => {
   // Mock DynamoDB item with internal keys
