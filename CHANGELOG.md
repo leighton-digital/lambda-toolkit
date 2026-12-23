@@ -1,3 +1,14 @@
+# [1.6.0](https://github.com/leighton-digital/lambda-toolkit/compare/v1.5.0...v1.6.0) (2026-12-23)
+
+### Bug Fixes
+
+* **avs-2391:** fix linting ([df1f6ee](https://github.com/leighton-digital/lambda-toolkit/commit/df1f6eec4720081324a4173933d1e8b7a0954866))
+* **avs-2391:** upgrade dependencies, fix md broken links ([d81312d](https://github.com/leighton-digital/lambda-toolkit/commit/d81312d733994fb71aeb087a45b09bc6b1bab5d2))
+
+### Features
+
+* upgrade dependencies ([cdab46d](https://github.com/leighton-digital/lambda-toolkit/commit/cdab46da4d360f249c480d89ca60af634401e343))
+
 # [1.5.0](https://github.com/leighton-digital/lambda-toolkit/compare/v1.4.1...v1.5.0) (2026-09-10)
 
 
