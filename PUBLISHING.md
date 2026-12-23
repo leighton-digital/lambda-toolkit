@@ -48,11 +48,11 @@ Your build should output distributable files (e.g., `dist/`) referenced by `pack
 
 We use **[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)** + **[semantic-release](https://github.com/semantic-release/semantic-release)**:
 
-* `feat: …` → **minor**
-* `fix: …` → **patch**
-* `perf:` / `refactor:` may map to patch (configurable)
-* `BREAKING CHANGE:` in the commit footer (or `feat!:` / `fix!:`) → **major**
-* Changelog is generated automatically into `CHANGELOG.md`.
+- `feat: …` → **minor**
+- `fix: …` → **patch**
+- `perf:` / `refactor:` may map to patch (configurable)
+- `BREAKING CHANGE:` in the commit footer (or `feat!:` / `fix!:`) → **major**
+- Changelog is generated automatically into `CHANGELOG.md`.
 
 **Commit examples**
 
@@ -71,12 +71,11 @@ Releases are created **automatically** on pushes to `main` that include qualifyi
 
 ### 1) Workflow file
 
-The release is automatically performed through the [GitHub Release Workflow](.github/workflows/release.yml)
-
+The release is automatically performed through the [GitHub Release Workflow](https://github.com/leighton-digital/lambda-toolkit/blob/main/.github/workflows/release-publication.yaml)
 
 ### 2) semantic-release config
 
-The [releaserc.json](.releaserc.json) provides the release configuration.
+The [releaserc.json](https://github.com/leighton-digital/lambda-toolkit/blob/main/.releaserc.json) provides the release configuration.
 
 ### 3) Dependencies
 
@@ -96,8 +95,8 @@ semantic-release @semantic-release/{npm,git,github,changelog,commit-analyzer,rel
 
 ## Triggering a Release
 
-* Merge/push Conventional Commit(s) to `main`.
-* The workflow computes the next version, updates `CHANGELOG.md`, creates a Git tag & GitHub Release, and publishes to npm.
+- Merge/push Conventional Commit(s) to `main`.
+- The workflow computes the next version, updates `CHANGELOG.md`, creates a Git tag & GitHub Release, and publishes to npm.
 
 > You don’t manually bump versions or run `pnpm publish`. CI handles it.
 
@@ -135,17 +134,14 @@ To ensure code quality and consistency, **Biome** and **Lefthook** run locally a
 
 ### Local (via Lefthook)
 
-* **pre-commit**
-
-  * `biome format --write` on staged files
-  * `biome lint` on staged files
-* **pre-push**
-
-  * `pnpm typecheck` and `pnpm test`
-* **commit-msg**
-
-  * `non-empty: run: test -s {1} || (echo "✖ Commit message is empty" && exit 1)`
-  * `commitlint: run: pnpm commitlint --edit {1}`
+- **pre-commit**
+  - `biome format --write` on staged files
+  - `biome lint` on staged files
+- **pre-push**
+  - `pnpm typecheck` and `pnpm test`
+- **commit-msg**
+  - `non-empty: run: test -s {1} || (echo "✖ Commit message is empty" && exit 1)`
+  - `commitlint: run: pnpm commitlint --edit {1}`
 
 ### CI (via GitHub Actions)
 
@@ -167,33 +163,33 @@ The **release** job runs these before publishing.
 
 ### “No release published”
 
-* **Cause:** No Conventional Commits since last release (no `feat`, `fix`, or `BREAKING CHANGE`).
-* **Fix:** Use proper commit types; push again.
+- **Cause:** No Conventional Commits since last release (no `feat`, `fix`, or `BREAKING CHANGE`).
+- **Fix:** Use proper commit types; push again.
 
 ### “Semantic-release can’t find previous tag”
 
-* **Cause:** Shallow clone.
-* **Fix:** Ensure `actions/checkout` uses `fetch-depth: 0`.
+- **Cause:** Shallow clone.
+- **Fix:** Ensure `actions/checkout` uses `fetch-depth: 0`.
 
 ### 403 from npm / publish failed
 
-* **Cause:** Token lacks permission or isn’t an **Automation** token (when 2FA enforced).
-* **Fix:** Regenerate `NPM_TOKEN` with Automation type; confirm org permissions.
+- **Cause:** Token lacks permission or isn’t an **Automation** token (when 2FA enforced).
+- **Fix:** Regenerate `NPM_TOKEN` with Automation type; confirm org permissions.
 
 ### “Package is private”
 
-* **Cause:** Missing public access for scoped package.
-* **Fix:** Ensure `publishConfig.access: "public"` in `package.json`.
+- **Cause:** Missing public access for scoped package.
+- **Fix:** Ensure `publishConfig.access: "public"` in `package.json`.
 
 ### Wrong branch
 
-* **Cause:** Releasing from a non-configured branch.
-* **Fix:** Update `.releaserc.json#branches` or use `main`.
+- **Cause:** Releasing from a non-configured branch.
+- **Fix:** Update `.releaserc.json#branches` or use `main`.
 
 ### Changelog not updated
 
-* **Cause:** Missing `@semantic-release/changelog` or `@semantic-release/git`.
-* **Fix:** Ensure both plugins are present in config and installed.
+- **Cause:** Missing `@semantic-release/changelog` or `@semantic-release/git`.
+- **Fix:** Ensure both plugins are present in config and installed.
 
 ---
 
@@ -215,7 +211,7 @@ npm view @leighton-digital/api-gateway-cloudfront-distribution versions
 
 ## Best Practices
 
-* Before opening a PR:
+- Before opening a PR:
 
   ```bash
   pnpm format:check
@@ -223,11 +219,10 @@ npm view @leighton-digital/api-gateway-cloudfront-distribution versions
   pnpm typecheck
   pnpm test
   ```
-* Use `npm pack` locally to preview the publish contents:
+- Use `npm pack` locally to preview the publish contents:
 
   ```bash
   pnpm pack
   ```
-* Prefer CI-driven releases. Avoid manual `pnpm publish` except in emergencies.
-* Adopt Conventional Commits consistently across all changes.
-
+- Prefer CI-driven releases. Avoid manual `pnpm publish` except in emergencies.
+- Adopt Conventional Commits consistently across all changes.

@@ -35,30 +35,25 @@ import {
   metrics,
   getISOString,
   validateSchema,
-
   // Lambda utilities
   withHttpHandler,
-
   // DNS utilities
   generateApiSubDomain,
   generateWebSubDomain,
   generateAuthDomain,
   generateCognitoDomain,
   sanitiseDnsString,
-
   // DynamoDB utilities
   stripInternalKeys,
-
   // Config manager
   envVar,
-
   // Error classes
   ValidationError,
   ResourceNotFoundError,
   UnauthorisedError,
   ForbiddenError,
   ConflictError,
-  TooManyRequestsError
+  TooManyRequestsError,
 } from '@leighton-digital/lambda-toolkit';
 ```
 
@@ -66,7 +61,7 @@ import {
 
 For **CDK stacks**, **infra tests**, and other code that only needs shared enums and types (for example `Stage`, `Region`, `EventMessage`, `ResourceNameParts`, `Tags`), import from **`@leighton-digital/lambda-toolkit/types`**. That entrypoint does not load `@middy/*` or Powertools middleware, so you avoid having to mock them when the root package import is not needed.
 
-The root import still loads the full surface (including `withHttpHandler`); use **`/types`** when you only need types from [src/types/](src/types/).
+The root import still loads the full surface (including `withHttpHandler`); use **`/types`** when you only need types from [src/types/](https://github.com/leighton-digital/lambda-toolkit/tree/main/src/types/README.md).
 
 ### Basic HTTP Handler Example
 
@@ -78,7 +73,7 @@ import {
   validateSchema,
   ValidationError,
   ResourceNotFoundError,
-  logger
+  logger,
 } from '@leighton-digital/lambda-toolkit';
 import { z } from 'zod';
 
@@ -129,7 +124,9 @@ export const handler = withHttpHandler(async ({ event }) => {
 
 async function getUserById(id: string) {
   // Mock implementation
-  return id === 'user123' ? { id, name: 'Alice', email: 'alice@example.com' } : null;
+  return id === 'user123'
+    ? { id, name: 'Alice', email: 'alice@example.com' }
+    : null;
 }
 ```
 
@@ -138,7 +135,11 @@ async function getUserById(id: string) {
 Use the config manager for type-safe environment variable handling:
 
 ```ts
-import { envVar, withHttpHandler, logger } from '@leighton-digital/lambda-toolkit';
+import {
+  envVar,
+  withHttpHandler,
+  logger,
+} from '@leighton-digital/lambda-toolkit';
 
 // Validate configuration at module load time
 const config = {
@@ -174,7 +175,7 @@ import {
   generateApiSubDomain,
   generateWebSubDomain,
   generateAuthDomain,
-  generateCognitoDomain
+  generateCognitoDomain,
 } from '@leighton-digital/lambda-toolkit';
 
 const stage = 'develop';
@@ -196,7 +197,7 @@ const authDomain = generateAuthDomain({ stageName: stage, domainName });
 const cognitoDomain = generateCognitoDomain({
   stageName: stage,
   domainName,
-  serviceName: 'myapp'
+  serviceName: 'myapp',
 });
 // Returns: 'https://myapp-develop.auth.us-east-1.amazoncognito.com'
 ```
@@ -206,7 +207,10 @@ const cognitoDomain = generateCognitoDomain({
 Clean internal keys from DynamoDB items before returning them:
 
 ```ts
-import { stripInternalKeys, withHttpHandler } from '@leighton-digital/lambda-toolkit';
+import {
+  stripInternalKeys,
+  withHttpHandler,
+} from '@leighton-digital/lambda-toolkit';
 
 export const handler = withHttpHandler(async ({ event }) => {
   // Mock DynamoDB item with internal keys
@@ -285,7 +289,7 @@ pnpm format
 
 ## License
 
-MIT License - see the [LICENSE](./LICENSE) file for details
+MIT License - see the [LICENSE](https://github.com/leighton-digital/lambda-toolkit/blob/main/LICENSE) file for details
 
 ## Contributing
 

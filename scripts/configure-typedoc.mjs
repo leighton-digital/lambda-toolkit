@@ -20,6 +20,7 @@ const packagesMdRenamedPath = path.join(packagesDir, '01-Documentation.md');
 const pagesDir = path.join(rootDir, 'docs-site', 'src', 'pages');
 const readmeSrcPath = path.join(rootDir, 'README.md');
 const readmeDestPath = path.join(pagesDir, 'index.md');
+const movedMarkdownFiles = new Map();
 
 const filesToCopy = [
   'CODE_OF_CONDUCT.md',
@@ -40,6 +41,65 @@ const isADirectory = (file) => {
     file.isDirectory() && file.name !== 'node_modules' && file.name !== '.git'
   );
 };
+
+async function moveWithTrackedMarkdown(source, target) {
+  const markdownFiles = [];
+
+  async function collect(current, destination) {
+    const stat = await fs.stat(current);
+    if (stat.isDirectory()) {
+      for (const entry of await fs.readdir(current)) {
+        await collect(path.join(current, entry), path.join(destination, entry));
+      }
+    } else if (current.endsWith('.md')) {
+      markdownFiles.push([current, destination]);
+    }
+  }
+
+  await collect(source, target);
+  await fs.rename(source, target);
+  for (const [original, moved] of markdownFiles) {
+    movedMarkdownFiles.set(original, moved);
+  }
+}
+
+async function updateMovedMarkdownLinks() {
+  const originalPaths = new Map(
+    Array.from(movedMarkdownFiles, ([original, moved]) => [moved, original]),
+  );
+
+  async function walk(dir) {
+    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+      const current = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(current);
+      } else if (entry.isFile() && entry.name.endsWith('.md')) {
+        const original = originalPaths.get(current) ?? current;
+        const content = await fs.readFile(current, 'utf8');
+        const updated = content.replace(
+          /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*(?=\r?$)|(`+)[^\n]*?\2|(\]\()([^()\s]+\.md)(#[^()\s]*)?(\))/gm,
+          (match, _fence, _ticks, open, link, fragment = '', close) => {
+            if (!link) return match;
+            if (path.isAbsolute(link) || /^[a-z][a-z\d+.-]*:/i.test(link)) {
+              return match;
+            }
+            const oldTarget = path.resolve(path.dirname(original), link);
+            const newTarget = movedMarkdownFiles.get(oldTarget) ?? oldTarget;
+            if (original === current && oldTarget === newTarget) return match;
+            const relative = path
+              .relative(path.dirname(current), newTarget)
+              .split(path.sep)
+              .join('/');
+            return `${open}${relative}${fragment}${close}`;
+          },
+        );
+        if (updated !== content) await fs.writeFile(current, updated);
+      }
+    }
+  }
+
+  await walk(packagesDir);
+}
 
 /**
  * Recursively find and move 'classes' and 'interfaces' directories up to their nearest parent
@@ -82,13 +142,13 @@ async function organiseTypeDocRecursively(currentDir, targetParentDir) {
                 counter++;
               }
 
-              await fs.rename(sourceItemPath, finalTargetPath);
+              await moveWithTrackedMarkdown(sourceItemPath, finalTargetPath);
             }
             // Remove the now-empty source directory
             await fs.rmdir(entryPath);
           } else {
             // If target doesn't exist, move the entire directory
-            await fs.rename(entryPath, targetPath);
+            await moveWithTrackedMarkdown(entryPath, targetPath);
           }
 
           console.log(`Moved: ${entryPath} → ${targetPath}`);
@@ -426,6 +486,7 @@ async function main() {
   await organiseDocMarkdownFiles();
   await deleteAllIndexMarkdownFiles();
   await organiseTypeDoc();
+  await updateMovedMarkdownLinks();
   await fixMdxSyntax();
 }
 
